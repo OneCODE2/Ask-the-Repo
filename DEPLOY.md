@@ -52,11 +52,13 @@ Use the **direct** connection (port `5432`), not the pooler, unless you know you
 ### Option B — Manual Web Service
 
 1. **New → Web Service** → this repo  
-2. Root directory: leave empty (Dockerfile is `backend/Dockerfile`)  
+2. Root directory: leave empty  
 3. Runtime: **Docker**  
-4. Dockerfile path: `backend/Dockerfile`  
-5. Docker context: `backend`  
-6. Health check path: `/actuator/health`
+4. Dockerfile path: `./Dockerfile` (repo root)  
+5. Docker context: `.` (repo root)  
+6. Health check path: `/actuator/health`  
+
+If you previously pointed at `backend/Dockerfile` without context `backend`, the build fails with `"/src": not found`. Use the **root** `Dockerfile` instead.
 
 ### Env vars on Render
 

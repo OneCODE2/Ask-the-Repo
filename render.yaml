@@ -1,12 +1,12 @@
 # Render Blueprint — https://render.com/docs/blueprint-spec
-# After first deploy, set secrets in the Render dashboard (do not commit them).
 
 services:
   - type: web
     name: asktherepo-api
     runtime: docker
-    dockerfilePath: ./backend/Dockerfile
-    dockerContext: ./backend
+    # Build from repo root so COPY backend/... always works
+    dockerfilePath: ./Dockerfile
+    dockerContext: .
     plan: free
     healthCheckPath: /actuator/health
     envVars:
