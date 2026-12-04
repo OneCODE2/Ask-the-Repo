@@ -1,0 +1,70 @@
+server:
+  port: 8080
+
+spring:
+  application:
+    name: asktherepo-backend
+  datasource:
+    url: jdbc:postgresql://localhost:5433/asktherepo
+    username: postgres
+    password: postgres
+  jpa:
+    hibernate:
+      ddl-auto: update
+    open-in-view: false
+    properties:
+      hibernate:
+        jdbc:
+          time_zone: UTC
+  security:
+    oauth2:
+      client:
+        registration:
+          github:
+            client-id: ${GITHUB_CLIENT_ID:change-me}
+            client-secret: ${GITHUB_CLIENT_SECRET:change-me}
+            scope:
+              - read:user
+              - user:email
+              - repo
+  ai:
+    model:
+      chat: google-genai
+      embedding:
+        text: google-genai
+    google:
+      genai:
+        api-key: ${GEMINI_API_KEY:}
+        chat:
+          options:
+            # Lite model is usually more available than gemini-3.8-flash under free-tier load
+            model: gemini-3.5-flash-lite
+        embedding:
+          api-key: ${GEMINI_API_KEY:}
+          text:
+            # text-embedding-004 is deprecated on Gemini Developer API
+            model: gemini-embedding-001
+            task-type: RETRIEVAL_DOCUMENT
+            dimensions: 768
+    vectorstore:
+      pgvector:
+        initialize-schema: true
+        dimensions: 768
+
+app:
+  frontend-url: http://localhost:3000
+  cors:
+    allowed-origins: http://localhost:3000
+  token-encryptor-password: ${TOKEN_ENCRYPTOR_PASSWORD:dev-only-change-me-in-production}
+  # Must be hex with even length (Spring Encryptors.text requirement)
+  token-encryptor-salt: ${TOKEN_ENCRYPTOR_SALT:61736b7468657265706f64657673616c74}
+  indexing:
+    max-file-bytes: 102400
+    chunk-size: 800
+  github:
+    # Kept for any remaining per-call GitHub usage; zipball indexing no longer sleeps per file
+    api-delay-ms: 0
+
+logging:
+  level:
+    org.springframework.security: INFO
