@@ -41,6 +41,8 @@ public class SecurityConfig {
                                 "/api/auth/login-url",
                                 "/oauth2/**",
                                 "/login/oauth2/**",
+                                "/actuator/health",
+                                "/actuator/health/**",
                                 "/error")
                         .permitAll()
                         .requestMatchers(HttpMethod.OPTIONS, "/**").permitAll()

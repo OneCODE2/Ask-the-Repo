@@ -1,5 +1,7 @@
 # AskTheRepo — local setup
 
+Want it live on **Vercel + Render + Supabase**? See **[DEPLOY.md](./DEPLOY.md)**.
+
 ## Prerequisites
 
 | Tool | Version |

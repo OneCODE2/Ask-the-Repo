@@ -1,13 +1,23 @@
 server:
-  port: 8080
+  port: ${PORT:8080}
+  # Required on Render so OAuth redirects use https:// public URL
+  forward-headers-strategy: framework
+  servlet:
+    session:
+      cookie:
+        name: ASKTHEREPO_SESSION
+        http-only: true
+        # Local: lax + insecure. Production (Vercel↔Render): none + secure
+        same-site: ${APP_COOKIE_SAME_SITE:lax}
+        secure: ${APP_COOKIE_SECURE:false}
 
 spring:
   application:
     name: asktherepo-backend
   datasource:
-    url: jdbc:postgresql://localhost:5433/asktherepo
-    username: postgres
-    password: postgres
+    url: ${SPRING_DATASOURCE_URL:jdbc:postgresql://localhost:5433/asktherepo}
+    username: ${SPRING_DATASOURCE_USERNAME:postgres}
+    password: ${SPRING_DATASOURCE_PASSWORD:postgres}
   jpa:
     hibernate:
       ddl-auto: update
@@ -51,10 +61,20 @@ spring:
         initialize-schema: true
         dimensions: 768
 
+management:
+  endpoints:
+    web:
+      exposure:
+        include: health
+  endpoint:
+    health:
+      probes:
+        enabled: true
+
 app:
-  frontend-url: http://localhost:3000
+  frontend-url: ${APP_FRONTEND_URL:http://localhost:3000}
   cors:
-    allowed-origins: http://localhost:3000
+    allowed-origins: ${APP_CORS_ALLOWED_ORIGINS:http://localhost:3000}
   token-encryptor-password: ${TOKEN_ENCRYPTOR_PASSWORD:dev-only-change-me-in-production}
   # Must be hex with even length (Spring Encryptors.text requirement)
   token-encryptor-salt: ${TOKEN_ENCRYPTOR_SALT:61736b7468657265706f64657673616c74}
