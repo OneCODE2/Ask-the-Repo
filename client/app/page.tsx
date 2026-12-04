@@ -2,9 +2,10 @@ import Link from "next/link";
 import {
   ArrowRight,
   Check,
+  Database,
   FolderGit2,
   MessageSquareCode,
-  Sparkles,
+  Search,
 } from "lucide-react";
 
 import { AskTheRepoIcon } from "@/components/icons/asktherepo-icon";
@@ -19,18 +20,21 @@ import { getGithubLoginUrl } from "@/lib/api";
 
 const steps = [
   {
-    title: "Connect GitHub",
-    body: "OAuth with repo scope for public and private repositories.",
+    step: "01",
+    title: "Sign in with GitHub",
+    body: "Authorize AskTheRepo once. We use OAuth with repo scope so you can index public and private repositories you own.",
     icon: FolderGit2,
   },
   {
-    title: "Index with RAG",
-    body: "Chunk and embed your code into Postgres + pgvector.",
-    icon: Sparkles,
+    step: "02",
+    title: "Pick a repo and index",
+    body: "Sync from your GitHub account, choose a repository, and let the pipeline chunk files and store embeddings in Postgres (pgvector).",
+    icon: Database,
   },
   {
-    title: "Ask anything",
-    body: "Get grounded answers with clickable source citations.",
+    step: "03",
+    title: "Chat with citations",
+    body: "Ask natural-language questions. Answers stream from your indexed code, with links back to the files that were used.",
     icon: MessageSquareCode,
   },
 ];
@@ -44,9 +48,9 @@ const highlights = [
 export default function HomePage() {
   return (
     <MarketingShell>
-      <header className="mx-auto flex h-16 w-full max-w-6xl items-center justify-between px-4 md:px-6">
+      <header className="mx-auto grid h-16 w-full max-w-5xl grid-cols-[1fr_auto] items-center gap-4 px-4 md:px-6">
         <BrandMark />
-        <div className="flex items-center gap-2">
+        <div className="grid grid-flow-col items-center gap-2">
           <ModeToggle />
           <Link
             href="/login"
@@ -57,100 +61,108 @@ export default function HomePage() {
         </div>
       </header>
 
-      <main className="mx-auto flex w-full max-w-6xl flex-col gap-20 px-4 pb-24 pt-8 md:px-6 md:pt-14">
-        <section className="grid items-center gap-12 lg:grid-cols-[1.05fr_0.95fr] lg:gap-16">
-          <div className="space-y-8">
-            <Badge
-              variant="secondary"
-              className="rounded-full border border-primary/20 bg-primary/10 px-3 py-1 text-primary"
+      <main className="mx-auto grid w-full max-w-5xl gap-24 px-4 pb-24 pt-10 md:px-6 md:pt-16">
+        <section className="grid justify-items-center gap-10 text-center">
+          <Badge
+            variant="secondary"
+            className="rounded-full border border-primary/20 bg-primary/10 px-3 py-1 text-primary"
+          >
+            RAG-powered codebase Q&amp;A
+          </Badge>
+
+          <HeroCopy />
+
+          <ul className="grid w-full max-w-2xl gap-3 sm:grid-cols-3 sm:gap-2">
+            {highlights.map((item) => (
+              <li
+                key={item}
+                className="grid grid-cols-[auto_1fr] items-start gap-2 rounded-xl border border-border/60 bg-card/50 px-3 py-2.5 text-left text-sm text-muted-foreground sm:flex sm:flex-col sm:items-center sm:text-center"
+              >
+                <span className="mt-0.5 flex size-5 shrink-0 items-center justify-center rounded-full bg-primary/15 text-primary sm:mt-0">
+                  <Check className="size-3" strokeWidth={3} />
+                </span>
+                <span>{item}</span>
+              </li>
+            ))}
+          </ul>
+
+          <div className="grid grid-flow-col flex-wrap justify-center gap-3">
+            <a
+              href={getGithubLoginUrl()}
+              className={cn(
+                buttonVariants({ size: "lg" }),
+                "inline-grid h-11 grid-flow-col items-center gap-2 px-6 shadow-lg shadow-primary/20"
+              )}
             >
-              RAG-powered codebase Q&amp;A
-            </Badge>
-            <div className="space-y-4">
-              <h1 className="font-heading text-4xl font-semibold leading-[1.1] tracking-tight sm:text-5xl lg:text-[3.25rem]">
-                Chat with any{" "}
-                <span className="text-gradient-brand">GitHub repo</span> like
-                it&apos;s documentation.
-              </h1>
-              <p className="max-w-xl text-lg leading-relaxed text-muted-foreground">
-                AskTheRepo indexes your repositories, retrieves the right code
-                chunks, and answers with citations you can verify in seconds.
-              </p>
-            </div>
-
-            <ul className="flex flex-col gap-2.5 sm:flex-row sm:flex-wrap">
-              {highlights.map((item) => (
-                <li
-                  key={item}
-                  className="inline-flex items-center gap-2 text-sm text-muted-foreground"
-                >
-                  <span className="flex size-5 items-center justify-center rounded-full bg-primary/15 text-primary">
-                    <Check className="size-3" strokeWidth={3} />
-                  </span>
-                  {item}
-                </li>
-              ))}
-            </ul>
-
-            <div className="flex flex-wrap items-center gap-3">
-              <a
-                href={getGithubLoginUrl()}
-                className={cn(
-                  buttonVariants({ size: "lg" }),
-                  "inline-flex h-11 items-center gap-2 shadow-lg shadow-primary/20"
-                )}
-              >
-                <FolderGit2 className="size-4" />
-                Continue with GitHub
-                <ArrowRight className="size-4" />
-              </a>
-              <Link
-                href="#how-it-works"
-                className={cn(
-                  buttonVariants({ variant: "outline", size: "lg" }),
-                  "h-11"
-                )}
-              >
-                How it works
-              </Link>
-            </div>
-          </div>
-
-          <div className="relative">
-            <div className="absolute -inset-4 rounded-3xl bg-primary/10 blur-2xl" />
-            <HeroPreview />
+              <FolderGit2 className="size-4" />
+              Continue with GitHub
+              <ArrowRight className="size-4" />
+            </a>
+            <Link
+              href="#how-it-works"
+              className={cn(
+                buttonVariants({ variant: "outline", size: "lg" }),
+                "inline-grid h-11 place-items-center px-6"
+              )}
+            >
+              How it works
+            </Link>
           </div>
         </section>
 
-        <section id="how-it-works" className="scroll-mt-24 space-y-8">
-          <div className="mx-auto max-w-2xl text-center">
-            <h2 className="font-heading text-2xl font-semibold tracking-tight sm:text-3xl">
-              From clone to conversation in three steps
-            </h2>
-            <p className="mt-2 text-muted-foreground">
-              Built for developers who want answers grounded in real code—not
-              generic guesses.
-            </p>
+        <section id="how-it-works" className="scroll-mt-24 grid gap-10">
+          <HowItWorksHeader />
+
+          <div className="grid gap-5 lg:grid-cols-[1fr_auto_1fr_auto_1fr] lg:items-start">
+            {steps.map((item, index) => (
+              <div key={item.title} className="contents">
+                <article className="grid gap-4 rounded-2xl border border-border/70 bg-card/80 p-6 shadow-sm">
+                  <div className="grid grid-cols-[auto_1fr] items-center gap-3">
+                    <span className="grid size-11 place-items-center rounded-xl bg-primary/10 text-primary">
+                      <item.icon className="size-5" />
+                    </span>
+                    <span className="font-mono text-xs font-medium tracking-wider text-muted-foreground">
+                      {item.step}
+                    </span>
+                  </div>
+                  <div className="grid gap-2">
+                    <h3 className="font-heading text-lg font-medium leading-snug">
+                      {item.title}
+                    </h3>
+                    <p className="text-sm leading-relaxed text-muted-foreground">
+                      {item.body}
+                    </p>
+                  </div>
+                </article>
+                {index < steps.length - 1 && (
+                  <div
+                    className="hidden place-items-center px-2 pt-14 lg:grid"
+                    aria-hidden
+                  >
+                    <ArrowRight className="size-5 text-muted-foreground/50" />
+                  </div>
+                )}
+              </div>
+            ))}
           </div>
 
-          <div className="grid gap-5 md:grid-cols-3">
-            {steps.map((item, index) => (
-              <article
-                key={item.title}
-                className="group relative overflow-hidden rounded-2xl border bg-card/90 p-6 shadow-sm transition-shadow hover:shadow-md"
-              >
-                <span className="absolute right-4 top-4 font-heading text-4xl font-semibold text-foreground/10">
-                  {index + 1}
-                </span>
-                <div className="mb-5 flex size-11 items-center justify-center rounded-xl bg-primary/10 text-primary transition-colors group-hover:bg-primary group-hover:text-primary-foreground">
-                  <item.icon className="size-5" />
-                </div>
-                <h3 className="font-heading text-lg font-medium">{item.title}</h3>
-                <p className="mt-2 text-sm leading-relaxed text-muted-foreground">
-                  {item.body}
-                </p>
-              </article>
-            ))}
+          <div className="grid justify-items-center rounded-2xl border border-dashed border-border/80 bg-muted/20 px-6 py-10 text-center">
+            <AskTheRepoIcon className="mb-4 size-12 rounded-2xl shadow-sm" />
+            <p className="max-w-md text-sm leading-relaxed text-muted-foreground">
+              No fake demos on this page—after you connect GitHub, your own
+              repos show up in the dashboard. Index one, then chat in a
+              session-scoped UI with real citations from your code.
+            </p>
+            <a
+              href={getGithubLoginUrl()}
+              className={cn(
+                buttonVariants({ variant: "secondary", size: "sm" }),
+                "mt-5 inline-grid grid-flow-col items-center gap-2"
+              )}
+            >
+              <Search className="size-4" />
+              Get started
+            </a>
           </div>
         </section>
       </main>
@@ -158,43 +170,32 @@ export default function HomePage() {
   );
 }
 
-function HeroPreview() {
+function HeroCopy() {
   return (
-    <div className="relative overflow-hidden rounded-2xl border bg-card/95 shadow-xl shadow-foreground/5 backdrop-blur-xl">
-      <div className="flex items-center gap-3 border-b bg-muted/40 px-5 py-4">
-        <AskTheRepoIcon className="size-9 rounded-xl shadow-sm" />
-        <div className="min-w-0">
-          <p className="truncate text-sm font-medium">acme/web-api</p>
-          <p className="text-xs text-muted-foreground">Indexed · 1,248 chunks</p>
-        </div>
-        <Badge variant="secondary" className="ml-auto shrink-0">
-          Ready
-        </Badge>
-      </div>
-      <div className="space-y-4 p-5">
-        <div className="ml-auto max-w-[88%] rounded-2xl rounded-tr-md bg-primary px-4 py-3 text-sm text-primary-foreground shadow-sm">
-          Where is JWT validation handled?
-        </div>
-        <div className="max-w-[92%] space-y-3 rounded-2xl rounded-tl-md border bg-muted/50 px-4 py-3 text-sm shadow-xs">
-          <p>
-            Validation runs in{" "}
-            <code className="rounded bg-background px-1.5 py-0.5 text-xs">
-              SecurityConfig.java
-            </code>{" "}
-            via a custom filter on the OAuth resource server chain.
-          </p>
-          <div className="flex flex-wrap gap-1.5">
-            {["SecurityConfig.java", "JwtAuthFilter.java"].map((file) => (
-              <span
-                key={file}
-                className="rounded-full border bg-background px-2.5 py-0.5 text-xs text-muted-foreground"
-              >
-                {file}
-              </span>
-            ))}
-          </div>
-        </div>
-      </div>
+    <div className="grid max-w-3xl gap-4">
+      <h1 className="font-heading text-4xl font-semibold leading-[1.12] tracking-tight sm:text-5xl md:text-[3.1rem]">
+        Chat with any{" "}
+        <span className="text-gradient-brand">GitHub repo</span> like it&apos;s
+        documentation.
+      </h1>
+      <p className="text-lg leading-relaxed text-muted-foreground">
+        AskTheRepo indexes your repositories, retrieves the right code chunks,
+        and answers with citations you can verify in seconds.
+      </p>
+    </div>
+  );
+}
+
+function HowItWorksHeader() {
+  return (
+    <div className="grid gap-2 text-center md:max-w-2xl md:justify-self-center">
+      <h2 className="font-heading text-2xl font-semibold tracking-tight sm:text-3xl">
+        How it works
+      </h2>
+      <p className="text-muted-foreground">
+        Three steps from GitHub login to grounded answers—same flow you use
+        locally or in production.
+      </p>
     </div>
   );
 }
